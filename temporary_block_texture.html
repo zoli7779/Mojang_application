@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      position: relative;
+    }
+
+    .black_square {
+      position: absolute;
+      width: 1vh;
+      height: 1vh;
+      background-color: #000000;
+    }
+	.other_square {
+	  position: absolute;
+	  width: 1vh;
+	  height: 1vh;
+	}
+  </style>
+</head>
+<body>
+
+<script>
+
+const example_array=[]
+
+function display(example_array){
+	let ind=0
+	for(let i=0; i<50; i++){
+		for(let j=0; j<50; j++){
+			const square = document.createElement("div");
+			square.className = "black_square";
+
+			square.style.left = `${50+i}vh`
+			square.style.top = `${j}vh`
+			
+			document.body.appendChild(square);
+			example_array[ind]=[]
+			example_array[ind].push([i,j,0])
+			ind++
+		}
+	}
+}
+
+display(example_array)
+
+function random_range(input_array) {
+	return Math.random()*(input_array[1]-input_array[0]+1)+input_array[0];
+}
+
+function extreme_value1(temperature,temperature_interval){
+	if(temperature>temperature_interval[1]){
+		temperature=temperature_interval[1]
+	}
+	if(temperature<temperature_interval[0]){
+		temperature=temperature_interval[0]
+	}
+	return temperature
+}
+
+function extreme_value2(pressure, pressure_interval){
+	if(pressure>pressure_interval[1]){
+		pressure=pressure_interval[1]
+	}
+	if(pressure<pressure_interval[0]){
+		pressure=pressure_interval[0]
+	}
+	return pressure
+}
+
+function gas_particles(width,height,pressure,temperature,example_array,rgb_array,pressure_interval,temperature_interval){
+	let x=0
+	let y=0
+	let ind=0
+	let len=example_array.length
+	temperature=extreme_value1(temperature,temperature_interval)
+	pressure=extreme_value2(pressure,pressure_interval)
+	
+	let fluctuation=Math.round(pressure/10)
+	let current_add=0
+	let color=pressure
+	let fluctuation2=Math.round(temperature/10)
+	current_add=Math.random()*(fluctuation-0+1)+0
+	current_add=Math.floor(Math.random()*(1-0+1)+0)==0?current_add:-1*current_add
+	temperature+=current_add
+	temperature=extreme_value1(temperature,temperature_interval)
+	let color_array=[0,0,0]
+	for(let i=0; i<temperature; i++){
+		x=Math.floor(Math.random() * (width-1 - 0 + 1)) + 0;
+		y=Math.floor(Math.random() * (height-1 - 0 + 1)) + 0;
+		ind=x+y*x
+		if(example_array[ind][2]!=1){
+			current_add=Math.random()*(fluctuation-0+1)+0
+			current_add=Math.floor(Math.random()*(1-0+1)+0)==0?current_add:-1*current_add
+			color=pressure+current_add
+			color=extreme_value2(color,pressure_interval)
+			const square = document.createElement("div");
+			square.className = "other_square";
+			square.style.left = `${50+x}vh`
+			square.style.top = `${y}vh`
+			
+			for(let j=0;j<3;j++){
+				color_array[j]=Math.round(random_range(rgb_array[j]))
+			}
+			
+            square.style.backgroundColor = `rgba(${color_array[0]}, ${color_array[1]}, ${color_array[2]}, ${color.toFixed(3)})`;
+			
+			document.body.appendChild(square);
+			example_array[ind][2]=1
+		}
+	}
+}
+
+//different parameters
+
+gas_particles(50,50,90,290,example_array,[[225,255],[195,235],[0,30]],[0,100],[0,300])
+
+gas_particles(50,50,20,30,example_array,[[20,70],[100,140],[180,220]],[0,150],[0,140])
+
+gas_particles(50,50,200,70,example_array,[[240,260],[0,100],[70,220]],[0,250],[0,200])
+
+gas_particles(50,50,65,80,example_array,[[0,50],[0,40],[120,190]],[0,350],[0,240])
+
+gas_particles(50,50,200,180,example_array,[[120,170],[160,210],[0,220]],[0,250],[0,200])
+
+</script>
+
+</body>
+</html>
