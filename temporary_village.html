@@ -1,0 +1,235 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      position: relative;
+    }
+
+    .black_square {
+      position: absolute;
+      width: 1vh;
+      height: 1vh;
+      background-color: #000000;
+    }
+	.green_square {
+	  position: absolute;
+	  width: 1vh;
+	  height: 1vh;
+	  background-color: #008000
+	}
+  </style>
+</head>
+<body>
+
+<script>
+
+//avoiding collisions
+//first road systems
+
+let squares_array=[]
+let squares=[]
+let active_branches=[]  //[[[starting_pointx,starting_pointy],[directionx,directiony],free]]
+let next_branches=[]
+let index=0
+
+function delete_array(input_array){
+	input_array.length=0
+}
+
+function start(input_array,direction,starting_point){
+	let length=Math.floor(Math.random() * (20 - 0 + 1)) + 0;
+	for(let i=0;i<length;i++){
+		const square = document.createElement("div");
+		square.className = "green_square";
+
+		square.style.left = `${starting_point[0]+}vh`
+		square.style.top = `${starting_point[1]+}vh`
+			
+		document.body.appendChild(square);
+		squares_array[index]=[]
+		squares_array.push([x,y])
+		squares.push(square)
+		index++
+	}
+	let current_position=[starting_point[0]+length*direction[0],starting_point[1]+length*direction[1]]
+	spread(input_array,direction,current_position)
+}
+
+function branch_update(leng,active_branches,next_branches){
+	let next_length=0
+	for(let i=0;i<leng;i++){
+		if(active_branches[i][2]==0){
+			next_branches[next_length]=[]
+			next_branches[next_length][0][0]=active_branches[i][0][0]
+			next_branches[next_length][0][1]=active_branches[i][0][1]
+			next_branches[next_length][1][0]=active_branches[i][1][0]
+			next_branches[next_length][1][1]=active_branches[i][1][1]
+			next_branches[next_length][2]=0
+			next_length++
+		}
+	}
+	delete_array(active_branches)
+	for(let i=0;i<next_length;i++){
+		active_branches[i]=[]
+		active_branches[i][0][0]=next_branches[i][0][0]
+		active_branches[i][0][1]=next_branches[i][0][1]
+		active_branches[i][1][0]=next_branches[i][1][0]
+		active_branches[i][1][1]=next_branches[i][1][1]
+		active_branches[i][2]=0
+	}
+	delete_array(next_branches)
+}
+
+function current_branch(starting_point,direction){
+	let len=0
+	let collision=0
+	let x=starting_point[0]
+	let y=starting_point[1]
+	let current_length=Math.floor(Math.random() * (20 - 10 + 1)) + 10;
+	for(let i=0;i<current_length;i++){
+		len=squares_array.length
+		x+=direction[0]
+		y+=direction[1]
+		for(let j=0; j<len; j++){
+			if(squares_array[j][0]==x && squares_array[j][1]==y){
+				collision=1
+			}
+		}
+		if(collision==0){
+			const square = document.createElement("div");
+			square.className = "black_square";
+
+			square.style.left = `${x}vh`
+			square.style.top = `${y}vh`
+			
+			document.body.appendChild(square);
+			squares_array[index]=[]
+			squares_array.push([x,y])
+			squares.push(square)
+			index++
+		}
+	}
+	let current_coordinate=[x,y]
+	return current_coordinate
+}
+
+function new_branches(active_branches,input_array,direction,starting_point){
+	let directions=[[-1,0],[0,-1],[1,0],[0,1]]
+	let len=directions.length
+	let ind=0
+	for(let i=0;i<len;i++){
+		if(directions[i][0]==(-1)*direction[0] && directions[i][1]==(-1)*direction[1]){
+			ind=i
+		}
+	}
+	let current_directions=[]
+	let j=0
+	if(ind=3){
+		j=0
+	}
+	else{
+		j=ind+1
+	}
+	for(let indx=0;indx<3;indx++){
+			if(j==3){
+				j=0
+			}
+			current_directions[indx]=[]
+			current_directions[indx][0]=directions[j][0]
+			current_directions[indx][1]=directions[j][1]
+			indx++
+			j++
+	}
+	len=active_branches.length
+	for(let i=0;i<3;i++){
+		if(input_array[i]==1){
+			active_branches[len]=[]
+			active_branches[len][0][0]=starting_point[0]
+			active_branches[len][0][1]=starting_point[1]
+			active_branches[len][1][0]=current_directions[i][0]
+			active_branches[len][1][1]=current_directions[i][1]
+			active_branches[len][2]=0
+			len++
+		}
+	}
+}
+
+function create_array(relative_directions,relative_branch_numbers,element_number){
+	let output_array=[]
+	let sum1=relative_directions[0]+relative_directions[1]+relative_directions[2]
+	let scale1=relative_directions[0]/sum1
+	let scale_array1=[scale1,scale1+relative_directions[1]/sum1]
+	sum1=relative_branch_numbers[0]+relative_branch_numbers[1]+relative_branch_numbers[2]
+	scale1=relative_branch_numbers[0]/sum1
+	let scale_array2=[scale1,scale1+relative_branch_numbers[1]/sum1]
+	let current_value=0
+	let active_branches=0
+	for(let i=0;i<element_number;i++){
+		output_array[i]=[0,0,0]
+		current_value=Math.random()
+		if(current_value<scale_array1[0]){
+			current_value=Math.random()
+			if(current_value<scale_array2[0]){
+				output_array[i][0]=1
+			}
+			else if(current_value<scale_array2[1]){
+				output_array[i][1]=1
+			}
+			else{
+				output_array[i][2]=1
+			}
+		}
+		else if(current_value<scale_array1[1]){
+			while(active_branches<2){
+				current_value=Math.random()
+				if(current_value<scale_array2[0] && output_array[i][0]==0){
+					output_array[i][0]=1
+					active_branches++
+				}
+				else if(current_value<scale_array2[1] && output_array[i][1]==0){
+					output_array[i][1]=1
+					active_branches++
+				}
+				else if(output_array[i][2]==0){
+					output_array[i][2]=1
+					active_branches++
+				}
+			}
+		}
+		else{
+			output_array[i][0]=1
+			output_array[i][1]=1
+			output_array[i][2]=1
+		}
+		active_branches=0
+	}
+	return output_array
+}
+
+function spread(){
+	let len=core_array.length
+	for(let i=0;i<len;i++){
+		let leng=active_branches.length
+		let branch_number=Math.random()*(leng-0+1)+0
+		active_branches[branch_number][2]=1
+		new_branches()
+		branch_update(leng,active_branches,next_branches)
+		current_branch()
+	}
+}
+
+let example_array=create_array([2,6,2],[5,2,1],6)
+start(example_array,[0,1],[20,30])
+
+</script>
+
+</body>
+</html>

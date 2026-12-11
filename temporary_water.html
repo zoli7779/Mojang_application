@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      position: relative;
+    }
+
+    .blue_square {
+      position: absolute;
+      width: 1.5vw;
+      height: 1.5vw;
+      background-color: #0000FF;
+    }
+	.other_square {
+	  position: absolute;
+	  width: 1.5vw;
+	  height:1.5vw;
+	}
+  </style>
+</head>
+<body>
+
+<script>
+
+let oscillate_number=0
+let layer_array=[]
+let amplitude=100
+let angular_frequency=8
+let states=[[[10,10,0.5],[10,11,1],[2,5,0],[13,14,-0.4],[12,7,-0.9],[1,10,-1],[1,6,-0.55],[1,15,-0.17],[15,8,0.83],[0,5,-0.06]],
+[[0,7,0.5],[0,4,0.2],[14,15,0.92],[15,1,-0.96],[13,6,-0.74],[10,10,0.03],[10,3,0.32],[10,14,-0.17],[3,14,-0.24],[3,2,0.72]],
+[[0,4,0.28],[0,1,-0.89],[0,7,0.93],[4,13,0.57]],[[3,6,-1],[3,9,-0.36],[0,9,-0.68],[4,14,0.79],[4,0,0.43],[5,3,0.47],[7,8,-0.41]]]
+
+function create_water(){
+	for(let i=0; i<16; i++){
+		for(let j=0; j<16; j++){
+			const square = document.createElement("div");
+			square.className = "blue_square";
+			square.style.left = `${40+1.5*i}vw`
+			square.style.top = `${10+1.5*j}vw`
+			document.body.appendChild(square);
+		}
+	}
+}
+
+create_water()
+
+function clear(input_array){
+	input_array.forEach((div)=>div.remove());
+	input_array=[]
+}
+
+function oscillate(amplitude,angular_frequency,elapsed_time,oscillate_num,layer_arra,states){
+	clear(layer_arra)
+	layer_array=[]
+	let interval=elapsed_time%angular_frequency+1
+	if(interval<=angular_frequency/2){
+		if(interval<=angular_frequency/4){
+			interval=(-1)*interval/(angular_frequency/4)
+		}
+		else{
+			interval=(-1)*((angular_frequency/2)-interval)/(angular_frequency/4)
+		}
+	}
+	else{
+		if(interval<=3*(angular_frequency/4)){
+			interval=(interval-(angular_frequency/2))/(angular_frequency/4)
+		}
+		else{
+			interval=((angular_frequency-interval))/(angular_frequency/4)
+		}
+	}
+	let strength=amplitude*interval
+	if(strength<=-100){
+		strength=-100
+	}
+	if(strength>=100){
+		strength=100
+	}
+	let ind=oscillate_num%states.length
+	let len=states[ind].length
+	oscillate_num++
+	oscillate_number=oscillate_num
+	let current_strength=0
+	for(let i=0; i<len;i++){
+		current_strength = strength*states[ind][i][2]
+		const square = document.createElement("div")
+		square.className = "other_square"
+		square.style.left = `${40+1.5*states[ind][i][0]}vw`
+		square.style.top = `${10+1.5*states[ind][i][1]}vw`
+		if(current_strength<0){
+			current_strength=(-1)*current_strength
+			square.style.backgroundColor = "#000"
+		}
+		else{
+			square.style.backgroundColor = "#fff"
+		}
+		console.log(current_strength)
+		square.style.opacity = `${current_strength/100}`
+		document.body.appendChild(square);
+		layer_array.push(square)
+	}
+}
+
+window.addEventListener("DOMContentLoaded", () => {
+  const startt = performance.now();
+
+  const intervalId = setInterval(() => {
+    const elapsedms = performance.now() - startt;
+    const elapsedsec = Math.round(elapsedms / 1000);
+
+    oscillate(amplitude, angular_frequency, elapsedsec,oscillate_number,layer_array,states);
+  }, 1000);
+});
+
+</script>
+
+</body>
+</html>
