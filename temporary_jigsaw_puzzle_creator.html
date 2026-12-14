@@ -1,0 +1,304 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      position: relative;
+    }
+
+   .black_square {
+	  position: absolute;
+	  width: 2vh;
+      height: 2vh;
+      background-color: #000000;
+      font-size: 1vh;
+      line-height: 1;
+      color: #ffffff;
+      display: grid;
+      place-items: center;
+      text-align: center;
+   }
+  </style>
+</head>
+<body>
+
+<script>
+
+const squares=[]
+const square_array=[]
+let example_array=[]
+let magnet_array=[]
+let index=0
+const constant=1
+let piece_number=Math.floor(Math.random() * (50 - 20 + 1)) + 20;
+
+function initial_placement(piece_number,squares){
+	let x=0
+	let y=0
+	let charge=0
+	for(let i=0;i<piece_number;i++){
+		example_array[i]=[]
+		x=Math.floor(Math.random() * (100 - 1 + 1)) + 1;
+		y=Math.floor(Math.random() * (100 - 1 + 1)) + 1;
+		charge=Math.floor(Math.random() * (10 - 8 + 1)) + 8;
+		example_array[i].push([x,y,charge])
+		const square = document.createElement("div");
+		square.className = "black_square";
+		square.textContent=i
+		square.style.left = `${x}vw`
+		square.style.top = `${y}vh`
+		
+		document.body.appendChild(square);
+		squares.push(square)
+		square_array[index]=[x,y]
+	}
+}
+
+function clear(squares,square_array){
+	squares.forEach((div)=>div.remove());
+	squares=[]
+	squares_array=[]
+}
+
+function display(example_array,squares){
+	let x=0
+	let y=0
+	let len=example_array.length
+	for(let i=0;i<len;i++){
+		x=example_array[i][0]
+		y=example_array[i][1]
+		const square = document.createElement("div");
+		square.className = "black_square";
+		square.textContent=i
+		square.style.left = `${x}vw`
+		square.style.top = `${y}vh`
+		
+		document.body.appendChild(square);
+		squares.push(square)
+		square_array[index]=[x,y]
+	}
+}
+
+function create_magnets(magnet_number){
+	let x=0
+	let y=0
+	let strength=0
+	for(let i=0; i<magnet_number;i++){
+		magnet_array[i]=[]
+		x=Math.floor(Math.random()*(100-1+1))+1
+		y=Math.floor(Math.random()*(100-1+1))+1
+		strength=Math.floor(Math.random() * (25 - (-25) + 1)) + (-25)
+		while(strength==0){
+			strength=Math.floor(Math.random() * (25 - (-25) + 1)) + (-25)
+		}
+		magnet_array[i].push([x,y,strength])
+	}
+}
+
+initial_placement(piece_number,squares)
+create_magnets(4)
+
+
+function border(example_array, net_vector){
+	if(example_array[0]+net_vector[0]>100){
+		let scale=Math.abs(net_vector[1]/net_vector[0])
+		let unit_vector=[0,0]
+		unit_vector[0]=net_vector[0]/Math.abs(net_vector[0])
+		if(net_vector[1]==0){
+			unit_vector[1]=0
+		}
+		else{
+			unit_vector[1]=(net_vector[1]/Math.abs(net_vector[1]))*scale
+		}
+		let k=0
+		while(example_array[0]+k*unit_vector[0]<100){
+			k++
+		}
+		net_vector[0]=k*unit_vector[0]
+		net_vector[1]=Math.round(k*unit_vector[1])
+	}
+	if(example_array[0]+net_vector[0]<1){
+		let scale=Math.abs(net_vector[1]/net_vector[0])
+		let unit_vector=[0,0]
+		unit_vector[0]=net_vector[0]/Math.abs(net_vector[0])
+		if(net_vector[1]==0){
+			unit_vector[1]=0
+		}
+		else{
+			unit_vector[1]=(net_vector[1]/Math.abs(net_vector[1]))*scale
+		}
+		let k=0
+		while(example_array[0]+k*unit_vector[0]>1){
+			k++
+		}
+		net_vector[0]=k*unit_vector[0]
+		net_vector[1]=Math.round(k*unit_vector[1])
+	}
+	if(example_array[1]+net_vector[1]>100){
+		let scale=Math.abs(net_vector[0]/net_vector[1])
+		let unit_vector=[0,0]
+		if(net_vector[0]==0){
+			unit_vector[0]=0
+		}
+		else{
+			unit_vector[0]=(net_vector[0]/Math.abs(net_vector[0]))*scale
+		}
+		unit_vector[1]=net_vector[1]/Math.abs(net_vector[1])
+		let k=0
+		while(example_array[1]+k*unit_vector[1]<100){
+			k++
+		}
+		net_vector[0]=Math.round(k*unit_vector[0])
+		net_vector[1]=k*unit_vector[1]
+	}
+	if(example_array[1]+net_vector[1]<1){
+		let scale=Math.abs(net_vector[0]/net_vector[1])
+		let unit_vector=[0,0]
+		if(net_vector[0]==0){
+			unit_vector[0]
+		}
+		else{
+			unit_vector[0]=(net_vector[0]/Math.abs(net_vector[0]))*scale
+		}
+		unit_vector[1]=net_vector[1]/Math.abs(net_vector[1])
+		let k=0
+		while(example_array[1]+k*unit_vector[1]>1){
+			k++
+		}
+		net_vector[0]=Math.round(k*unit_vector[0])
+		net_vector[1]=k*unit_vector[1]
+	}
+	return net_vector
+}
+
+function attract(example_array, magnet_array,constant,squares){
+	let len=example_array.length
+	let leng=magnet_array.length
+	let net_vector=[0,0]
+	let force=0
+	let force_vector=[0,0]
+	let distance=0
+	let current_vector=[0,0]
+	let pointing_vector=[0,0]
+	let current_len=0
+	for(let i=0; i<len; i++){
+		for(let j=0; j<leng; j++){
+			distance=Math.sqrt((magnet_array[j][0]-example_array[i][0])**2+(magnet_array[j][1]-example_array[i][1])**2)
+			current_vector[0]=magnet_array[j][0]-example_array[i][0]
+			current_vector[1]=magnet_array[j][1]-example_array[i][1]
+			current_len=Math.sqrt(current_vector[0]**2+current_vector[1]**2)
+			pointing_vector[0]=current_vector[0]/current_len
+			pointing_vector[1]=current_vector[1]/current_len
+			force=constant*((example_array[i][2]*magnet_array[j][2])/distance)
+			force_vector[0]=pointing_vector[0]*force
+			force_vector[1]=pointing_vector[1]*force
+			if(Math.sqrt(force_vector[0]**2+force_vector[1]**2)>=Math.sqrt(current_vector[0]**2+current_vector[1]**2)){
+				force_vector[0]=current_vector[0]
+				force_vector[1]=current_vector[1]
+				
+			}
+			net_vector[0]+=force_vector[0]
+			net_vector[1]+=force_vector[1]
+		}
+		net_vector=border(example_array[i],net_vector)
+		example_array[i][0]+=Math.round(net_vector[0])
+		example_array[i][1]+=Math.round(net_vector[1])
+		net_vector[0]=0
+		net_vector[1]=0
+	}
+	//negative values: repulsion
+}
+
+window.addEventListener("DOMContentLoaded", () => {
+  setTimeout(attract, 5000,example_array,magnet_array,constant,squares);
+});
+
+/*
+//The base ratio is set to 1:1.41 for scaling and dimensions.
+//gameplay images
+
+//placed in a pile initially
+//randomized positioning inside a circular boundary (overlapping allowed)
+//generating border pieces first with 4 to 8 standard configurations using binary random values (0 or 1)
+//when all pieces are in place, display the original image and apply smoothing
+//you can use your own image, generate one, capture a photo, or use a GeoGebra-like interface
+//image slicing algorithm with simultaneous piece identification and neighbor mapping
+
+let illesztes;
+let darabszam=0
+let kirakodarabmagassag
+let kirakodarabszelesseg
+const darabtomb=[[id,x,y,elsoid,csatlakozasi_pont,masodikid,csatlakozasi_pont,harmadikid,csatlakozasi_pont,negyedikid,csatlakozasi_pont],...]
+
+let border_array=[]
+
+let lengthh=border_array.length
+
+for(let i=0;i<lengthh;i++){
+	
+}
+let previous_layer=[]
+
+let current_layer=[]
+
+let next_layer=[]
+
+let direction_array=[[0,-1],[-1,0],[0,1],[1,0]]
+
+for(let i=0;i<4;i++){
+	
+}
+
+//an array containing the boundary vectors (coordinates)
+//with this, the boundary of the puzzle is complete
+//traversing the interior of the puzzle, always moving one step at a time
+//traversing all 4 directions for each piece
+//cannot go beyond the border
+
+let tavolsag=(x1-x2)**2+(y1-y2)**2
+if(tavolsag=<2){
+	//moving the assembled puzzle toward the other one
+}
+
+//numbering pieces 
+
+
+for(let j=0;j<(szelesseg-1);j++){
+	for(let i=0;i<magassag;i++){
+		illesztes = Math.round(Math.random())
+		if(illesztes==0){
+			darabtomb[j][i][k]=0
+		}
+		else{
+			darabtomb
+		}
+	}
+}
+
+//During slicing, 50% probability for a tab (connector) and 50% probability for a blank (hole).
+
+let slice = Math.floor(Math.random()*2)
+
+//mixing algorithm
+
+function mix(){
+	//first: random places
+	//then magnetism mechanism
+}
+
+function turn(){
+	// 50% chance of showing the back side of a piece of puzzle
+}
+*/
+
+</script>
+
+</body>
+</html>
