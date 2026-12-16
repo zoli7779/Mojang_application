@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      position: relative;
+    }
+
+    .blue_square {
+      position: absolute;
+      width: 1.5vw;
+      height: 1.5vw;
+      background-color: #0000FF;
+    }
+	.other_square {
+	  position: absolute;
+	  width: 1.5vw;
+	  height:1.5vw;
+	}
+  </style>
+</head>
+<body>
+
+<script>
+
+let oscillate_number=0
+let layer_array=[]
+let amplitude=100
+let angular_frequency=80
+let states=[[[10,10,0.5],[10,11,1],[2,5,0],[13,14,-0.4],[12,7,-0.9],[1,10,-1],[1,6,-0.55],[1,15,-0.17],[15,8,0.83],[0,5,-0.06],[0,0,1],[0,12,0.4],[2,3,-0.43],[8,9,-0.32]],
+[[0,7,0.5],[0,4,0.2],[14,15,0.92],[15,1,-0.96],[13,6,-0.74],[10,10,0.03],[10,3,0.32],[10,14,-0.17],[3,14,-0.24],[3,2,0.72],[10,7,0.47],[15,15,-0.1],[5,10,-0.8],[3,7,0.65],[0,14,0.99]],
+[[0,4,0.28],[0,1,-0.89],[0,7,0.93],[4,13,0.57],[12,15,0.23],[13,10,-1],[4,0,-0.95],[6,7,-0.15],[0,13,0.96]],
+[[3,6,-1],[3,9,-0.36],[0,9,-0.68],[4,14,0.79],[4,0,0.43],[5,3,0.47],[7,8,-0.41],[4,5,0.91],[8,10,0.68],[13,10,1],[1,3,-1],[9,11,-0.8]],
+[[13,12,0.2],[15,13,0.4],[10,0,-0.7],[10,11,-1],[12,5,1],[1,14,0.54],[1,4,0.79],[9,12,0.49],[7,1,-0.45],[1,0,-0.94],[13,13,0.78],[10,4,0.06]],
+[[10,8,0.32],[3,4,0.78],[7,8,-0.89],[9,13,-0.96],[4,1,-0.34],[6,0,-0.12],[2,10,0.97],[4,13,-0.69],[7,15,-0.67],[13,1,0.78]],
+[[10,10,-0.43],[10,0,-0.84],[0,0,0.47],[15,15,0.74],[15,3,1],[14,3,0.38],[13,9,-0.54],[1,13,0.73],[0,14,0.12],[9,15,0.23],[6,10,-0.45]],
+[[10,5,-0.63],[4,9,0.97],[4,6,-0.72],[4,4,-0.11],[5,5,-0.1],[3,8,-0.03],[11,5,-0.02],[12,12,-0.67],[15,14,0.89],[10,0,0.86],[11,6,0.18],[15,2,-0.65]],
+[[1,10,-0.12],[0,13,0.15],[4,14,0.13],[12,2,-0.12],[2,4,-0.42],[2,1,0.36],[3,7,0.78],[3,0,0.92],[5,3,0.78],[3,1,-0.14],[3,13,-0.23],[2,15,-0.5],[10,2,-0.9]],
+[[2,1,1],[0,13,0.2],[13,1,0.23],[12,10,-0.16],[10,3,-0.5],[6,7,0.8],[8,9,0.4],[12,1,-1],[2,6,-0.67],[0,1,-0.35],[15,7,0.2],[13,13,0.5],[1,15,1]]]
+
+function create_water(){
+	for(let i=0; i<16; i++){
+		for(let j=0; j<16; j++){
+			const square = document.createElement("div");
+			square.className = "blue_square";
+			square.style.left = `${40+1.5*i}vw`
+			square.style.top = `${10+1.5*j}vw`
+			document.body.appendChild(square);
+		}
+	}
+}
+
+create_water()
+
+function oscillate(amplitude,angular_frequency,elapsed_time,oscillate_num){
+	layer_array.forEach((div)=>div.remove());
+	layer_array=[]
+	while(elapsed_time>angular_frequency){
+		elapsed_time-=angular_frequency
+	}
+	let interval=elapsed_time
+	if(interval<=angular_frequency/2){
+		if(interval<=angular_frequency/4){
+			interval=interval/(angular_frequency/4)
+		}
+		else{
+			interval=((angular_frequency/2)-interval)/(angular_frequency/4)
+		}
+	}
+	else{
+		if(interval<=3*(angular_frequency/4)){
+			interval=(-1)*(interval-(angular_frequency/2))/(angular_frequency/4)
+		}
+		else{
+			interval=(-1)*(angular_frequency-interval)/(angular_frequency/4)
+		}
+	}
+	let strength=amplitude*interval
+	if(strength<=-100){
+		strength=-100
+	}
+	if(strength>=100){
+		strength=100
+	}
+	let ind=oscillate_num%states.length
+	let len=states[ind].length
+	oscillate_num++
+	oscillate_number=oscillate_num
+	let current_strength=0
+	for(let i=0; i<len;i++){
+		current_strength = strength*states[ind][i][2]
+		const square = document.createElement("div")
+		square.className = "other_square"
+		square.style.left = `${40+1.5*states[ind][i][0]}vw`
+		square.style.top = `${10+1.5*states[ind][i][1]}vw`
+		if(current_strength<0){
+			current_strength=(-1)*current_strength
+			square.style.backgroundColor = "#000"
+		}
+		else{
+			square.style.backgroundColor = "#fff"
+		}
+		square.style.opacity = `${current_strength/100}`
+		document.body.appendChild(square);
+		layer_array.push(square)
+	}
+}
+
+window.addEventListener("DOMContentLoaded", () => {
+  const startt = performance.now();
+
+  const intervalId = setInterval(() => {
+    const elapsedms = performance.now() - startt;
+    const elapsedsec = Math.round(elapsedms / 1000);
+
+    oscillate(amplitude, angular_frequency, elapsedsec,oscillate_number);
+  }, 201);
+});
+
+</script>
+
+</body>
+</html>
