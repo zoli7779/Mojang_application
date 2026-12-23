@@ -1,7 +1,0 @@
-function tthrow(){
-	
-}
-
-function sound(){
-	
-}
