@@ -1,7 +1,0 @@
-function slide(){
-	
-}
-
-function sound(){
-	
-}
