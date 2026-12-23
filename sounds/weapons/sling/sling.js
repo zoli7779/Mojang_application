@@ -1,7 +1,0 @@
-function rotate(){
-	
-}
-
-function tthrow(){
-	
-}

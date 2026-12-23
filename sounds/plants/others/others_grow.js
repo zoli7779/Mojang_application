@@ -1,7 +1,0 @@
-function mature(){
-	
-}
-
-function blossom(){
-	
-}

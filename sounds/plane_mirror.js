@@ -1,3 +1,0 @@
-function reflect(){
-	//maximum range
-}
