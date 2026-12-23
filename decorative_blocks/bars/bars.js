@@ -1,7 +1,0 @@
-function connect(){
-	
-}
-
-function sound(){
-	
-}
