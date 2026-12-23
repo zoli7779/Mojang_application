@@ -1,7 +1,0 @@
-function place(){
-	
-}
-
-function sound(){
-	
-}

@@ -1,7 +1,0 @@
-function damage(){
-	
-}
-
-function durability(){
-	
-}

@@ -1,7 +1,0 @@
-function control(){
-	
-}
-
-function sail(){
-	
-}

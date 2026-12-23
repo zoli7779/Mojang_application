@@ -1,7 +1,0 @@
-function hoe(){
-	
-}
-
-function sound(){
-	
-}
