@@ -1,3 +1,0 @@
-function give(){
-	//effects
-}
