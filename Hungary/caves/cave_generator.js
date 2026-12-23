@@ -1,3 +1,0 @@
-function cave_create(){
-	
-}
