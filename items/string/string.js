@@ -1,3 +1,0 @@
-function place(){
-	//tripwire
-}
