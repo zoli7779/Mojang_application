@@ -1,7 +1,0 @@
-function draw(){
-	
-}
-
-function fade(){
-	
-}
