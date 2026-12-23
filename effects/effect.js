@@ -1,3 +1,0 @@
-function time_counter(){
-	
-}
