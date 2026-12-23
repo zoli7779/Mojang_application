@@ -1,7 +1,0 @@
-function attack(){
-	
-}
-
-function hunt(){
-	
-}

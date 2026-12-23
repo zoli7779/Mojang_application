@@ -1,3 +1,0 @@
-function sow(){
-	//on farmlands
-}

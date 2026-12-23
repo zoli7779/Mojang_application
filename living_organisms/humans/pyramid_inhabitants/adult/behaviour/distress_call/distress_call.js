@@ -1,3 +1,0 @@
-function distress_call(){
-	
-}

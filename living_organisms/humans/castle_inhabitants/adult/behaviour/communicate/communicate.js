@@ -1,3 +1,0 @@
-function communicate(){
-	//daily routine
-}

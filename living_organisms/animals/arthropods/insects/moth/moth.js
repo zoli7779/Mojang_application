@@ -1,7 +1,0 @@
-function fly(){
-	
-}
-
-function stay(){
-	
-}
