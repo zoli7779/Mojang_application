@@ -1,7 +1,0 @@
-function create(){
-	
-}
-
-function spread(){
-	
-}
