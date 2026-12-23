@@ -1,5 +1,0 @@
-function animate(){
-	
-}
-
-//incompatible enchantments
